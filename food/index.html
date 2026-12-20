@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>清水美食打卡地圖</title>
+<meta name="claude:search" content="鄉鎮美食打卡App。用真實街道地圖和清單找小吃、咖啡與素食店，按打卡記下日期、評分、心得與照片，收集成就徽章、看制霸進度，還有今天吃什麼隨機推薦和一日美食路線。黃黑街頭風格，可切換鄉鎮、可安裝到手機主畫面，像美食集點護照。">
+<meta name="theme-color" content="#1b1a18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="美食打卡">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 id="title">清水美食打卡</h1>
+    <select id="town" class="town" aria-label="選擇鄉鎮"></select>
+  </div>
+  <div class="prog">
+    <b id="pnum">0 / 0</b>
+    <div class="bar" aria-hidden="true"><i id="pbar" style="width:0"></i></div>
+    <span id="sync" class="sync">載入中…</span>
+  </div>
+</header>
+
+<main>
+  <div class="install" id="install"><p id="installTxt">把這個App加到手機主畫面，用起來就像一般App</p><button class="pill" id="installBtn">安裝</button></div>
+
+  <section id="v-list">
+    <input id="q" class="search" type="search" placeholder="搜尋店名，例如 米糕、肉圓、咖啡" autocomplete="off">
+    <div class="chips" id="types"></div>
+    <div class="tools">
+      <div class="chips" id="filters" style="margin:0;padding:0"></div>
+      <select id="sort" aria-label="排序">
+        <option value="def">預設排序</option>
+        <option value="name">店名</option>
+        <option value="g">Google 評分</option>
+        <option value="pop">最多人評論</option>
+        <option value="rate">我的評分</option>
+        <option value="near">離我最近</option>
+      </select>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="v-map" hidden>
+    <div class="chips" id="mapcats"></div>
+    <div id="mapslot"></div>
+    <p class="small" id="mapnote"></p>
+  </section>
+
+  <section id="v-pick" hidden>
+    <div class="pick">
+      <div class="sub">今天吃什麼？</div>
+      <div class="res" id="pickRes">按下去決定</div>
+      <div class="sub" id="pickSub">會優先挑你還沒吃過的店</div>
+      <div class="row">
+        <button class="big" id="pickGo">幫我選</button>
+        <button class="ghost" id="pickOpen" hidden>看這家</button>
+      </div>
+    </div>
+    <div class="card">
+      <b>想吃的類型</b>
+      <div class="chips" id="pickTypes" style="margin-top:8px"></div>
+      <label style="font-weight:500"><input type="checkbox" id="pickNew" checked> 只挑還沒打卡的</label>
+    </div>
+    <div class="card">
+      <h2>一日美食路線</h2>
+      <p class="small" style="margin:0 0 8px">從「想去」清單排出路線，用 Google 地圖一次導航，最多 9 站。在店家頁按「想去」就會加進來。</p>
+      <ol class="route" id="route"></ol>
+      <div class="row"><a class="btn pri" id="routeGo" target="_blank" rel="noopener">用 Google 地圖走這條路線</a></div>
+    </div>
+  </section>
+
+  <section id="v-me" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="card"><h2>成就徽章</h2><div class="badges" id="badges"></div></div>
+    <div class="card"><h2>類型進度</h2><div class="catbar" id="catbar"></div></div>
+    <h2>打卡日記</h2>
+    <div class="log" id="log"></div>
+    <div class="card" style="margin-top:14px">
+      <h2>備份與還原</h2>
+      <p class="small" style="margin:0 0 8px" id="bkNote">打卡紀錄存在這台裝置。換手機前先複製備份碼，到新手機貼上還原。</p>
+      <div class="row"><button class="btn" id="bkCopy">複製備份碼</button><button class="btn" id="bkShow">貼上備份碼還原</button></div>
+      <div id="bkBox" hidden style="margin-top:10px"><textarea id="bkText" rows="4" placeholder="把備份碼貼在這裡"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="bkDo">還原（合併，不會刪掉現有紀錄）</button></div></div>
+    </div>
+  </section>
+</main>
+
+<nav role="tablist">
+  <button role="tab" data-v="list" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>店家</button>
+  <button role="tab" data-v="map" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地圖</button>
+  <button role="tab" data-v="pick" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/></svg>吃什麼</button>
+  <button role="tab" data-v="me" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>我的打卡</button>
+</nav>
+
+<dialog id="dStore">
+  <div class="dh"><h2 id="sName"></h2><div id="sMeta" class="small" style="color:#3b372f"></div></div>
+  <div class="db">
+    <div id="sHist" class="hist"></div>
+    <div class="row">
+      <button class="btn pri" id="sCheck">打卡</button>
+      <button class="btn" id="sWant">想去</button>
+    </div>
+    <div class="row">
+      <a class="btn" id="sNav" target="_blank" rel="noopener">Google 地圖導航</a>
+      <button class="btn" id="sOnMap">在地圖上看</button>
+    </div>
+    <button class="btn" id="sClose">關閉</button>
+  </div>
+</dialog>
+
+<dialog id="dCheck">
+  <form id="fCheck" method="dialog">
+    <div class="dh"><h2 id="cName">打卡</h2><div class="small" style="color:#3b372f">記下這一次的美味</div></div>
+    <div class="db">
+      <div><label>評分</label><div class="starpick" id="stars"></div></div>
+      <div><label for="cDate">日期</label><input type="date" id="cDate"></div>
+      <div><label for="cOrder">點了什麼</label><input type="text" id="cOrder" placeholder="例如：米糕、魚丸湯"></div>
+      <div><label for="cNote">心得</label><textarea id="cNote" rows="3" placeholder="例如：米糕超香，下次要早點來"></textarea></div>
+      <div><label for="cPhoto">照片（可略過）</label><input type="file" id="cPhoto" accept="image/*"><img id="cPrev" class="prev" alt="照片預覽"></div>
+      <div class="row"><button type="button" class="btn" id="cCancel">取消</button><button type="submit" class="btn pri" id="cSave">完成打卡</button></div>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#cNote,#cDate,#cOrder,#q').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
