@@ -1,5 +1,5 @@
 // 美食打卡 service worker：App 外殼離線可用，店家資料優先抓最新
-const V='foodmap-v3';
+const V='foodmap-v4';
 const SHELL=['./','index.html','style.css','app.js','manifest.webmanifest','towns/index.json','icons/icon-192.png',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
