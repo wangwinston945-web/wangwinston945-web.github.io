@@ -96,3 +96,23 @@ textarea,input[type=date],input[type=text]{width:100%;font-size:16px;padding:10p
 .install{display:none;background:var(--yel);color:var(--blk);border-radius:14px;padding:12px 14px;margin-bottom:12px;align-items:center;gap:10px}
 .install.on{display:flex}.install p{margin:0;flex:1;font-weight:700}
 @media(prefers-reduced-motion:reduce){.bar i,.toast{transition:none}}
+/* v1.0 additions */
+.install .x{background:none;border:0;font-size:18px;min-width:40px;min-height:40px;color:var(--blk)}
+.editbar{background:#2a7de1;color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.editbar .small{color:#e6efff}.editbar .row{margin-top:8px}
+.editbar .pill{border-color:#fff;background:#fff;color:#1b1a18}
+#mapbox.placing{cursor:crosshair;outline:4px solid #2a7de1}
+.pinic{background:none;border:0}
+.pn{display:block;width:26px;height:26px;border-radius:50%;background:var(--yel);border:3px solid var(--blk);box-shadow:0 2px 4px rgba(0,0,0,.3);color:#fff;font:900 14px/20px sans-serif;text-align:center}
+.pn.d{background:var(--ok)}.pn.w{background:var(--org)}
+.marker-cluster{background:rgba(27,26,24,.25)!important}
+.marker-cluster div{background:var(--blk)!important;color:var(--yel)!important;font:900 14px/30px "Noto Sans TC",sans-serif!important}
+.locbtn{width:40px;height:40px;border-radius:8px;border:2px solid rgba(0,0,0,.25);background:#fff;font-size:22px;line-height:1;color:#1b1a18;cursor:pointer}
+.unplaced{margin-top:12px}.unplaced summary{cursor:pointer;font-weight:700;min-height:32px}
+.linkbtn{background:none;border:0;padding:2px 0;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;min-height:32px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-bottom:14px}
+.theme{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.theme .th{display:flex;justify-content:space-between;align-items:baseline}.theme .th b{font-size:19px}.theme .th span{font-weight:900;color:var(--org)}
+.theme p{margin:0}.theme .bar{height:8px;background:var(--line)}.theme .tl{font-size:14px;line-height:1.7}
+.suggest{margin-top:16px;text-align:center}.suggest .btn{max-width:360px;margin:auto}
+.about{margin:20px 0 8px;text-align:center}.about a{color:inherit}

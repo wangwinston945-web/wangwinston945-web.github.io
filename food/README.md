@@ -1,0 +1,51 @@
+# 美食打卡地圖
+
+鄉鎮美食地圖＋打卡紀錄的網頁 App（PWA，可加到手機主畫面）。純靜態網站，不需要後端。
+
+- 網址：https://wangwinston945-web.github.io/food/
+- 打卡紀錄存在使用者自己的瀏覽器（localStorage），可用「備份與還原」搬移。
+
+## 檔案
+
+| 檔案 | 用途 |
+|---|---|
+| `index.html` / `style.css` / `app.js` | App 本體 |
+| `config.js` | 網站設定（回報用的 GitHub repo、地圖圖磚、之後的 Google 金鑰） |
+| `towns/index.json` | 鄉鎮清單 |
+| `towns/<id>/stores.json` | 該鄉鎮的店家資料 |
+| `sw.js` / `manifest.webmanifest` / `icons/` | 離線快取與安裝到主畫面 |
+| `privacy.html` / `terms.html` | 隱私權政策、使用條款 |
+| `tools/validate.py` | 資料檢查工具 |
+
+## 店家資料格式
+
+```json
+{"id":"qs001","name":"李鴨肉飯","cat":"在地小吃","type":"飯類","lat":24.27,"lng":120.57,"src":"manual"}
+```
+
+- `id`：永遠不要改，打卡紀錄靠它對應店家。新店家往後編號。
+- `type`：決定分類、主題路線和徽章，請用 `typeOrder` 裡的名稱。
+- `lat` / `lng`：沒有就不寫，店家只會出現在清單。
+- `src`：位置來源，`manual`（自己標）或 `osm:…`（OpenStreetMap）。
+
+**不要**把從 Google 地圖複製的評分、地址或座標放進來，Google 條款不允許。
+
+## 標位置、新增店家（編輯模式）
+
+1. 打開 `…/food/?edit=1`
+2. 點店家 →「在地圖上標位置」→ 在地圖上點一下；已標的點可以直接拖曳
+3. 上方「新增店家」可以加新店
+4. 完成後按「匯出資料」，取代 `towns/<id>/stores.json`
+5. 執行 `python3 tools/validate.py` 檢查，再上傳
+
+修改只存在你的瀏覽器裡，匯出並上傳前其他人看不到。
+
+## 新增一個鄉鎮
+
+1. 建立 `towns/<新id>/stores.json`（可複製清水的格式，改 `id`、`name`、`center`、`stores`，店家 id 用新的前綴，例如沙鹿用 `sl001`）
+2. 在 `towns/index.json` 加一行 `{"id":"<新id>","name":"沙鹿","county":"台中市"}`
+3. 用編輯模式標位置，跑檢查工具，上傳
+
+## 發佈新版本
+
+改完檔案後，把 `sw.js` 第二行的版本號加一（例如 `foodmap-v5` → `foodmap-v6`），使用者才會拿到新版。

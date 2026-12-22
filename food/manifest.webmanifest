@@ -1,7 +1,7 @@
 {
-  "name": "美食打卡地圖",
+  "name": "清水美食打卡地圖",
   "short_name": "美食打卡",
-  "description": "鄉鎮美食地圖與打卡紀錄",
+  "description": "清水在地美食地圖：打卡、收集徽章、決定今天吃什麼",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
@@ -9,8 +9,50 @@
   "background_color": "#1b1a18",
   "theme_color": "#1b1a18",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "food",
+    "travel",
+    "lifestyle"
+  ],
+  "orientation": "portrait",
+  "shortcuts": [
+    {
+      "name": "今天吃什麼",
+      "url": "./#pick",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "我的打卡",
+      "url": "./#me",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
