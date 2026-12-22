@@ -3,7 +3,7 @@
    紀錄：存在瀏覽器 localStorage（在 Claude 預覽裡另外同步到帳號）
    編輯模式：網址加 ?edit=1，可標位置、新增店家、匯出 stores.json */
 {
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 const CFG=window.FOODMAP_CONFIG||{};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
