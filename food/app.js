@@ -3,7 +3,7 @@
    紀錄：存在瀏覽器 localStorage（在 Claude 預覽裡另外同步到帳號）
    編輯模式：網址加 ?edit=1，可標位置、新增店家、匯出 stores.json */
 {
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 const CFG=window.FOODMAP_CONFIG||{};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,14 +23,16 @@ loadLocal();
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const ckOf=sid=>Object.values(S.checkins).filter(c=>c.town===town.id&&c.store===sid).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
-const isWant=sid=>!!S.wants[town.id+':'+sid];
+const ckOf=sid=>Object.values(S.checkins).filter(c=>c.store===sid).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+const BYID={};const wk=sid=>(BYID[sid]?.town||town.id)+':'+sid;
+const isWant=sid=>!!S.wants[wk(sid)];
+const ALL=town=>town?.id==='all';
 const photoUrl=p=>p?(p.startsWith('data:')?p:'/_blob/'+encodeURIComponent(p)):'';
 const hasXY=s=>s.lat!=null&&s.lng!=null;
-const place=s=>(town.county||'')+town.name+'區 '+s.name;
+const place=s=>'台中市'+(s.dname||town.name)+' '+s.name;
 const gq=s=>hasXY(s)?s.lat+','+s.lng:place(s);
 const navUrl=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place(s));
-const routeUrl=list=>{const d=list.at(-1),mid=list.slice(0,-1);return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+encodeURIComponent(gq(d))+(mid.length?'&waypoints='+encodeURIComponent(mid.map(gq).join('|')):'')};
+const routeUrl=list=>{const d=list.at(-1),mid=list.slice(0,-1),g=list.filter(hasXY),far=g.some(a=>g.some(b=>dist(a,b)>2500));return 'https://www.google.com/maps/dir/?api=1&travelmode='+(far?'driving':'walking')+'&destination='+encodeURIComponent(gq(d))+(mid.length?'&waypoints='+encodeURIComponent(mid.map(gq).join('|')):'')};
 const issueUrl=(title,body)=>CFG.feedbackRepo?`https://github.com/${CFG.feedbackRepo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`:'';
 const shareUrl=s=>location.origin+location.pathname+'#s-'+s.id;
 function dist(a,b){const R=6371e3,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -41,10 +43,11 @@ function orderRoute(list){const geo=list.filter(hasXY),rest=list.filter(s=>!hasX
 
 /* ---------- 鄉鎮 ---------- */
 async function init(){
-  try{towns=await (await fetch('towns/index.json')).json()}catch(e){towns=[{id:'qingshui',name:'清水'}]}
-  $('town').innerHTML=towns.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')+'<option disabled>更多鄉鎮準備中…</option>';
+  try{towns=await (await fetch('towns/index.json',{cache:'no-cache'})).json()}catch(e){towns=[{id:'qingshui',name:'清水區',area:'海線',count:1}]}
+  const areas=[...new Set(towns.map(t=>t.area||'其他'))],total=towns.reduce((a,t)=>a+(t.count||0),0);
+  $('town').innerHTML=(EDIT?'':`<option value="all">全台中（${total} 家）</option>`)+areas.map(a=>`<optgroup label="${esc(a)}">`+towns.filter(t=>(t.area||'其他')===a).map(t=>`<option value="${esc(t.id)}"${t.count?'':' disabled'}>${esc(t.name)}${t.count?`（${t.count}）`:'（準備中）'}</option>`).join('')+'</optgroup>').join('');
   const saved=lsGet(LS+'.town')||'';
-  await pickTown(towns.some(t=>t.id===saved)?saved:towns[0].id);
+  await pickTown(towns.some(t=>t.id===saved&&t.count)||(saved==='all'&&!EDIT)?saved:(EDIT?towns.find(t=>t.count).id:'all'));
   $('ver').textContent='版本 '+VERSION;
   const fb=issueUrl('意見回饋','請寫下你的建議：\n');$('aboutFb').href=fb||'#';$('aboutFb').hidden=!fb;
   connect();setupInstall();route();addEventListener('hashchange',route);
@@ -52,10 +55,14 @@ async function init(){
 }
 async function pickTown(id){
   $('town').value=id;lsSet(LS+'.town',id);
-  town=await (await fetch('towns/'+id+'/stores.json',{cache:'no-cache'})).json();
-  if(EDIT){const d=lsGet(LS+'.edit.'+id);if(d)try{town.stores=JSON.parse(d)}catch(e){}}
+  $('list').innerHTML='<div class="empty">載入中…</div>';
+  const load=async t=>{const d=await (await fetch('towns/'+t.id+'/stores.json',{cache:'no-cache'})).json();if(EDIT&&id!=='all'){const x=lsGet(LS+'.edit.'+t.id);if(x)try{d.stores=JSON.parse(x)}catch(e){}}d.stores.forEach(s=>{s.town=t.id;s.dname=t.name});return d};
+  if(id==='all'){const parts=await Promise.all(towns.filter(t=>t.count).map(t=>load(t).catch(()=>null)));const ok=parts.filter(Boolean);
+    town={id:'all',name:'台中',center:[24.16,120.66],zoom:12,stores:ok.flatMap(d=>d.stores),typeOrder:[...new Set(ok.flatMap(d=>d.typeOrder||[]))],source:'店家名單整理自各大美食媒體、米其林必比登與在地推薦',note:'店家資訊可能變動，出發前請先確認營業時間',attribution:'部分店家位置 © OpenStreetMap 貢獻者（ODbL）'}}
+  else{const t=towns.find(x=>x.id===id);town=await load(t);town.zoom=town.zoom||15}
+  for(const k in BYID)delete BYID[k];town.stores.forEach(s=>BYID[s.id]=s);
   buildTypes();
-  $('title').textContent=town.name+'美食打卡';document.title=town.name+'美食打卡地圖';
+  $('title').textContent=(ALL(town)?'台中':town.name)+'美食打卡';document.title=(ALL(town)?'台中':town.name)+'美食打卡地圖';
   $('mapnote').textContent=[town.source,town.note].filter(Boolean).join('。');
   $('aboutSrc').textContent=[town.source,town.attribution,'地圖底圖 © OpenStreetMap 貢獻者'].filter(Boolean).join('。')+'。';
   type=pickType=mapType='全部';
@@ -97,14 +104,14 @@ function renderList(){
   let rows=town.stores.filter(s=>{
     const n=ckOf(s.id).length;
     if(type!=='全部'&&s.type!==type)return false;
-    if(q&&!(s.name.toLowerCase().includes(q)||s.type.includes(q)))return false;
+    if(q&&![s.name,s.type,s.tag,s.dname].join(' ').toLowerCase().includes(q))return false;
     return filt==='全部'||filt==='未打卡'&&!n||filt==='已打卡'&&n||filt==='想去'&&isWant(s.id);
   });
   if(sortBy==='name')rows.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));
   if(sortBy==='rate')rows.sort((a,b)=>myRate(b.id)-myRate(a.id));
   if(sortBy==='near'&&here)rows.sort((a,b)=>(hasXY(a)?dist(here,a):1e9)-(hasXY(b)?dist(here,b):1e9));
   $('list').innerHTML=rows.length?rows.map(s=>{const n=ckOf(s.id).length,r=myRate(s.id);
-    const meta=[s.type,n?'打卡 '+n+' 次':'',r?'我的 ★'+r.toFixed(1):'',isWant(s.id)?'想去':'',here&&hasXY(s)?fmtD(dist(here,s)):'',EDIT&&!hasXY(s)?'未標位置':''].filter(Boolean).join(' · ');
+    const meta=[ALL(town)?s.dname:'',s.type,n?'打卡 '+n+' 次':'',r?'我的 ★'+r.toFixed(1):'',isWant(s.id)?'想去':'',here&&hasXY(s)?fmtD(dist(here,s)):'',EDIT&&!hasXY(s)?'未標位置':''].filter(Boolean).join(' · ');
     return `<div class="store"><div class="info" data-id="${s.id}" role="button" tabindex="0"><div class="nm">${esc(s.name)}${s.tag?`<span class="tag">${esc(s.tag)}</span>`:''}</div><div class="meta">${esc(meta)}</div></div><button class="ck${n?' done':''}" data-ck="${s.id}">${n?'✓ 再打卡':'打卡'}</button></div>`}).join(''):'<div class="empty">沒有符合的店家</div>';
 }
 $('list').addEventListener('click',e=>{const i=e.target.closest('[data-id]'),c=e.target.closest('[data-ck]');if(c)openCheck(c.dataset.ck);else if(i)openStore(i.dataset.id)});
@@ -119,7 +126,7 @@ function renderMap(){
   if(!window.L){slot.innerHTML='<div class="mapempty">地圖載入失敗，請檢查網路後重新整理。</div>';return}
   if(!map){
     slot.innerHTML='<div id="mapbox"></div>';
-    map=L.map('mapbox',{zoomControl:true}).setView(town.center||[24.27,120.57],16);
+    map=L.map('mapbox',{zoomControl:true}).setView(town.center||[24.16,120.66],town.zoom||15);
     const tiles=L.tileLayer(CFG.tileUrl||'https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:CFG.tileAttribution||'© OpenStreetMap'});
     let bad=0;tiles.on('tileerror',()=>{if(++bad===3)toast(inClaude?'預覽看不到街道底圖，網站版就有':'街道底圖載入失敗，請檢查網路')});
     tiles.addTo(map);
@@ -167,7 +174,7 @@ $('sWant').addEventListener('click',()=>{toggleWant(cur.id);$('sWant').textConte
 $('sOnMap').addEventListener('click',()=>{$('dStore').close();focusOnMap(cur)});
 $('sShare').addEventListener('click',async()=>{const u=shareUrl(cur),t=`${town.name}美食：${cur.name}`;if(navigator.share&&!inClaude){try{await navigator.share({title:t,url:u});return}catch(e){if(e.name==='AbortError')return}}copy(t+'\n'+u,'連結已複製')});
 for(const d of['dStore','dCheck','dEdit'])$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()});
-function toggleWant(id){const k=town.id+':'+id;if(S.wants[k])delete S.wants[k];else S.wants[k]=true;persistWants();renderAll();toast(S.wants[k]?'已加入想去清單':'已從想去移除')}
+function toggleWant(id){const k=wk(id);if(S.wants[k])delete S.wants[k];else S.wants[k]=true;persistWants();renderAll();toast(S.wants[k]?'已加入想去清單':'已從想去移除')}
 function route(){const h=location.hash.slice(1);if(['list','map','pick','me'].includes(h)){show(h);return}const m=h.match(/^s-([\w-]+)$/);if(m&&town)openStore(m[1])}
 
 /* ---------- 打卡 ---------- */
@@ -200,9 +207,9 @@ $('fCheck').addEventListener('submit',async e=>{
       if(!photo)photo=await blobToData(await shrink(new File([photoBlob],'p.jpg'),640,.72));
     }
     const id=editing?editing.id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    const c={id,town:town.id,store:cur.id,name:cur.name,date:$('cDate').value||today(),ts:editing?editing.ts:Date.now(),rating,order:$('cOrder').value.trim(),note:$('cNote').value.trim(),photo};
+    const c={id,town:cur.town||town.id,store:cur.id,name:cur.name,date:$('cDate').value||today(),ts:editing?editing.ts:Date.now(),rating,order:$('cOrder').value.trim(),note:$('cNote').value.trim(),photo};
     S.checkins[id]=c;
-    const k=town.id+':'+cur.id;if(!editing&&S.wants[k]){delete S.wants[k];persistWants()}
+    const k=wk(cur.id);if(!editing&&S.wants[k]){delete S.wants[k];persistWants()}
     saveLocal();
     if(db&&uid){try{await db.doc(`data/users/${uid}/checkins/${id}`).set(c)}catch(err){toast('雲端同步失敗，已先存在這台裝置')}}
     $('dCheck').close();renderAll();
@@ -229,7 +236,8 @@ $('pickGo').addEventListener('click',()=>{
 });
 $('pickOpen').addEventListener('click',()=>picked&&openStore(picked.id));
 const THEMES=[
-  ['米糕巡禮','清水最有名的筒仔米糕，一家一家比',['米糕']],
+  ['米其林必比登','台中入選必比登的平價好味道',s=>(s.tag||'').includes('必比登')],
+  ['米糕巡禮','海線最有名的筒仔米糕，一家一家比',['米糕']],
   ['肉圓之旅','在地肉圓，一次吃遍比比看',['肉圓']],
   ['古早味小吃','炸粿、包子、麻糬，老街邊走邊吃',['小吃','炸物點心','包子饅頭']],
   ['麵食控','擀麵、牛肉麵、餛飩麵',['麵食']],
@@ -237,7 +245,7 @@ const THEMES=[
   ['素食一日','整天都吃素也很滿足',['素食']],
 ];
 function renderThemes(){
-  $('themes').innerHTML=THEMES.map(([n,d,ts])=>{const all=town.stores.filter(s=>ts.includes(s.type));if(all.length<2)return '';const done=all.filter(s=>ckOf(s.id).length).length;const list=orderRoute(all.filter(s=>!ckOf(s.id).length)).slice(0,6);
+  $('themes').innerHTML=THEMES.map(([n,d,ts])=>{const all=town.stores.filter(typeof ts==='function'?ts:s=>ts.includes(s.type));if(all.length<2)return '';const done=all.filter(s=>ckOf(s.id).length).length;const list=orderRoute(all.filter(s=>!ckOf(s.id).length)).slice(0,6);
     return `<div class="theme"><div class="th"><b>${esc(n)}</b><span>${done}/${all.length}</span></div><p class="small">${esc(d)}</p><div class="bar"><i style="width:${done/all.length*100}%"></i></div><p class="tl">${list.length?list.map(s=>`<button class="linkbtn" data-id="${s.id}">${esc(s.name)}</button>`).join(' → '):'全部吃過了！'}</p>${list.length?`<a class="btn" target="_blank" rel="noopener" href="${esc(routeUrl(list))}">導航這條路線（${list.length} 站）</a>`:''}</div>`}).join('');
 }
 $('themes').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openStore(b.dataset.id)});
@@ -263,17 +271,19 @@ const BADGES=[
   ['甜點胃','3 家甜點冰品',sh=>cnt('甜點冰品',sh)>=3],
   ['回頭客','同一家來 3 次',(sh,ck)=>Object.values(ck.reduce((a,c)=>(a[c.store]=(a[c.store]||0)+1,a),{})).some(n=>n>=3)],
   ['美食評論家','寫 10 篇心得',(sh,ck)=>ck.filter(c=>c.note).length>=10],
-  ['全鎮制霸','每一家都吃過',sh=>sh.size>=town.stores.length],
+  ['跨區美食家','吃過 5 個行政區',sh=>new Set([...sh].map(i=>BYID[i]?.town).filter(Boolean)).size>=5],
+  ['必比登收集者','吃過 5 家米其林必比登',sh=>[...sh].filter(i=>(BYID[i]?.tag||'').includes('必比登')).length>=5],
+  ['全區制霸','這一區每一家都吃過',sh=>!ALL(town)&&town.stores.every(s=>sh.has(s.id))],
 ];
 const cnt=(t,sh)=>town.stores.filter(s=>s.type===t&&sh.has(s.id)).length;
 const allOf=(t,sh)=>{const a=town.stores.filter(s=>s.type===t);return a.length>0&&a.every(s=>sh.has(s.id))};
-const mine=()=>Object.values(S.checkins).filter(c=>c.town===town.id);
+const mine=()=>Object.values(S.checkins).filter(c=>ALL(town)||c.town===town.id);
 function earned(){const ck=mine(),sh=new Set(ck.map(c=>c.store));return BADGES.filter(b=>b[2](sh,ck)).map(b=>b[0])}
 function renderMe(){
   const ck=mine().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
   const sh=new Set(ck.map(c=>c.store)),n=town.stores.length;
   const rated=ck.filter(c=>c.rating);const avg=rated.length?(rated.reduce((a,c)=>a+c.rating,0)/rated.length).toFixed(1):'–';
-  $('stats').innerHTML=[[sh.size+' 家','已吃過的店'],[Math.round(n?sh.size/n*100:0)+'%',town.name+'制霸進度'],[ck.length+' 次','打卡總次數'],[avg,'平均評分']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('stats').innerHTML=[[sh.size+' 家','已吃過的店'],[Math.round(n?sh.size/n*100:0)+'%',(ALL(town)?'全台中':town.name)+'制霸進度'],[ck.length+' 次','打卡總次數'],[avg,'平均評分']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   const got=earned();
   $('badges').innerHTML=BADGES.map(b=>`<div class="badge${got.includes(b[0])?' on':''}"><b>${b[0]}</b><small>${b[1]}</small></div>`).join('');
   $('catbar').innerHTML=town.types.slice(1).map(c=>{const all=town.stores.filter(s=>s.type===c),d=all.filter(s=>sh.has(s.id)).length;return `<div><span>${esc(c)}</span><span class="bar"><i style="width:${d/all.length*100}%"></i></span><span>${d}/${all.length}</span></div>`}).join('');
@@ -284,7 +294,7 @@ $('log').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]'),ed=e.target.closest('[data-ed]'),sh=e.target.closest('[data-sh]');
   if(d){if(pendingDel===d.dataset.del){removeCheck(d.dataset.del);pendingDel=null}else{pendingDel=d.dataset.del;d.textContent='確定刪除？';setTimeout(()=>{if(pendingDel===d.dataset.del){pendingDel=null;d.textContent='刪除'}},3000)}}
   if(ed){const c=S.checkins[ed.dataset.ed];if(c)openCheck(c.store,c)}
-  if(sh){const c=S.checkins[sh.dataset.sh];if(c){const s=town.stores.find(x=>x.id===c.store);copy(`我在${town.name}吃了「${c.name}」${c.rating?' '+'★'.repeat(c.rating):''}\n${c.order?'點了：'+c.order+'\n':''}${c.note?c.note+'\n':''}${s?shareUrl(s):''}`,'打卡內容已複製，可以貼到 LINE 或 IG')}}
+  if(sh){const c=S.checkins[sh.dataset.sh];if(c){const s=town.stores.find(x=>x.id===c.store);copy(`我在${s?.dname||town.name}吃了「${c.name}」${c.rating?' '+'★'.repeat(c.rating):''}\n${c.order?'點了：'+c.order+'\n':''}${c.note?c.note+'\n':''}${s?shareUrl(s):''}`,'打卡內容已複製，可以貼到 LINE 或 IG')}}
 });
 const backup=()=>JSON.stringify({v:1,app:'foodmap',at:new Date().toISOString(),checkins:S.checkins,wants:S.wants});
 $('bkCopy').addEventListener('click',()=>copy(btoa(unescape(encodeURIComponent(backup()))),'備份碼已複製，請存到記事本或傳給自己'));
@@ -311,7 +321,7 @@ function setupEdit(){
     else{const pre=(town.stores[0]?.id||'xx').replace(/\d+$/,'');const max=Math.max(0,...town.stores.map(s=>+(s.id.match(/\d+$/)||[0])[0]));const s={id:pre+String(max+1).padStart(3,'0'),name,cat:'新增店家',type:ty};town.stores.push(s);cur=s;startPlace(s.id)}
     saveDraft();$('dEdit').close();buildTypes();renderAll()});
   $('sPlace').addEventListener('click',()=>{$('dStore').close();startPlace(cur.id)});
-  $('edExport').addEventListener('click',()=>{const out={...town};delete out.types;out.stores=town.stores;const txt=JSON.stringify(out,null,1);copy(txt,'stores.json 已複製');download('stores.json',txt)});
+  $('edExport').addEventListener('click',()=>{const out={...town};delete out.types;out.stores=town.stores.map(({town:_t,dname:_d,...x})=>x);delete out.zoom;const txt=JSON.stringify(out,null,1);copy(txt,'stores.json 已複製');download('stores.json',txt)});
   $('edReset').addEventListener('click',()=>{if($('edReset').dataset.sure){lsSet(LS+'.edit.'+town.id,null);location.reload()}else{$('edReset').dataset.sure=1;$('edReset').textContent='確定放棄？';setTimeout(()=>{delete $('edReset').dataset.sure;$('edReset').textContent='放棄修改'},3000)}});
 }
 function startPlace(id){placing=id;show('map');setTimeout(()=>{$('mapbox')?.classList.add('placing');const s=town.stores.find(x=>x.id===id);toast('在地圖上點一下「'+(s?.name||'')+'」的位置')},200)}

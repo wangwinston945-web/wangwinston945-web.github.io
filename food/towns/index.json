@@ -1,1 +1,292 @@
-[{"id": "qingshui", "name": "清水", "county": "台中市", "ready": true}]
+[
+ {
+  "id": "zhongqu",
+  "name": "中區",
+  "area": "市區",
+  "center": [
+   24.1417,
+   120.6795
+  ],
+  "count": 23
+ },
+ {
+  "id": "dongqu",
+  "name": "東區",
+  "area": "市區",
+  "center": [
+   24.1365,
+   120.6977
+  ],
+  "count": 1
+ },
+ {
+  "id": "nanqu",
+  "name": "南區",
+  "area": "市區",
+  "center": [
+   24.1213,
+   120.6645
+  ],
+  "count": 4
+ },
+ {
+  "id": "xiqu",
+  "name": "西區",
+  "area": "市區",
+  "center": [
+   24.1413,
+   120.6646
+  ],
+  "count": 16
+ },
+ {
+  "id": "beiqu",
+  "name": "北區",
+  "area": "市區",
+  "center": [
+   24.159,
+   120.682
+  ],
+  "count": 13
+ },
+ {
+  "id": "xitun",
+  "name": "西屯區",
+  "area": "市區",
+  "center": [
+   24.1817,
+   120.6265
+  ],
+  "count": 21
+ },
+ {
+  "id": "nantun",
+  "name": "南屯區",
+  "area": "市區",
+  "center": [
+   24.138,
+   120.617
+  ],
+  "count": 15
+ },
+ {
+  "id": "beitun",
+  "name": "北屯區",
+  "area": "市區",
+  "center": [
+   24.1824,
+   120.7051
+  ],
+  "count": 10
+ },
+ {
+  "id": "fengyuan",
+  "name": "豐原區",
+  "area": "山線",
+  "center": [
+   24.2524,
+   120.718
+  ],
+  "count": 13
+ },
+ {
+  "id": "dongshi",
+  "name": "東勢區",
+  "area": "山線",
+  "center": [
+   24.2585,
+   120.8279
+  ],
+  "count": 9
+ },
+ {
+  "id": "houli",
+  "name": "后里區",
+  "area": "山線",
+  "center": [
+   24.3093,
+   120.7106
+  ],
+  "count": 2
+ },
+ {
+  "id": "tanzi",
+  "name": "潭子區",
+  "area": "山線",
+  "center": [
+   24.2124,
+   120.7051
+  ],
+  "count": 1
+ },
+ {
+  "id": "shengang",
+  "name": "神岡區",
+  "area": "山線",
+  "center": [
+   24.2577,
+   120.6618
+  ],
+  "count": 0
+ },
+ {
+  "id": "xinshe",
+  "name": "新社區",
+  "area": "山線",
+  "center": [
+   24.2337,
+   120.8094
+  ],
+  "count": 0
+ },
+ {
+  "id": "shigang",
+  "name": "石岡區",
+  "area": "山線",
+  "center": [
+   24.2748,
+   120.7802
+  ],
+  "count": 0
+ },
+ {
+  "id": "heping",
+  "name": "和平區",
+  "area": "山線",
+  "center": [
+   24.1748,
+   120.8835
+  ],
+  "count": 0
+ },
+ {
+  "id": "daya",
+  "name": "大雅區",
+  "area": "山線",
+  "center": [
+   24.229,
+   120.6479
+  ],
+  "count": 0
+ },
+ {
+  "id": "qingshui",
+  "name": "清水區",
+  "area": "海線",
+  "center": [
+   24.2705,
+   120.5765
+  ],
+  "count": 100
+ },
+ {
+  "id": "shalu",
+  "name": "沙鹿區",
+  "area": "海線",
+  "center": [
+   24.2333,
+   120.5662
+  ],
+  "count": 15
+ },
+ {
+  "id": "dajia",
+  "name": "大甲區",
+  "area": "海線",
+  "center": [
+   24.3489,
+   120.6223
+  ],
+  "count": 13
+ },
+ {
+  "id": "longjing",
+  "name": "龍井區",
+  "area": "海線",
+  "center": [
+   24.1925,
+   120.5457
+  ],
+  "count": 8
+ },
+ {
+  "id": "wuqi",
+  "name": "梧棲區",
+  "area": "海線",
+  "center": [
+   24.255,
+   120.5314
+  ],
+  "count": 7
+ },
+ {
+  "id": "waipu",
+  "name": "外埔區",
+  "area": "海線",
+  "center": [
+   24.332,
+   120.6545
+  ],
+  "count": 0
+ },
+ {
+  "id": "daan",
+  "name": "大安區",
+  "area": "海線",
+  "center": [
+   24.3462,
+   120.5867
+  ],
+  "count": 0
+ },
+ {
+  "id": "dadu",
+  "name": "大肚區",
+  "area": "海線",
+  "center": [
+   24.1537,
+   120.541
+  ],
+  "count": 0
+ },
+ {
+  "id": "wufeng",
+  "name": "霧峰區",
+  "area": "屯區",
+  "center": [
+   24.0617,
+   120.7003
+  ],
+  "count": 12
+ },
+ {
+  "id": "wuri",
+  "name": "烏日區",
+  "area": "屯區",
+  "center": [
+   24.1045,
+   120.6236
+  ],
+  "count": 9
+ },
+ {
+  "id": "dali",
+  "name": "大里區",
+  "area": "屯區",
+  "center": [
+   24.0993,
+   120.6778
+  ],
+  "count": 5
+ },
+ {
+  "id": "taiping",
+  "name": "太平區",
+  "area": "屯區",
+  "center": [
+   24.1266,
+   120.7186
+  ],
+  "count": 3
+ }
+]

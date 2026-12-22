@@ -1,6 +1,6 @@
 # 美食打卡地圖
 
-鄉鎮美食地圖＋打卡紀錄的網頁 App（PWA，可加到手機主畫面）。純靜態網站，不需要後端。
+台中各區美食地圖＋打卡紀錄的網頁 App（PWA，可加到手機主畫面）。純靜態網站，不需要後端。
 
 - 網址：https://wangwinston945-web.github.io/food/
 - 打卡紀錄存在使用者自己的瀏覽器（localStorage），可用「備份與還原」搬移。
@@ -11,8 +11,8 @@
 |---|---|
 | `index.html` / `style.css` / `app.js` | App 本體 |
 | `config.js` | 網站設定（回報用的 GitHub repo、地圖圖磚、之後的 Google 金鑰） |
-| `towns/index.json` | 鄉鎮清單 |
-| `towns/<id>/stores.json` | 該鄉鎮的店家資料 |
+| `towns/index.json` | 行政區清單（`area` 分組、`count` 家數，0 表示準備中） |
+| `towns/<id>/stores.json` | 該區的店家資料 |
 | `sw.js` / `manifest.webmanifest` / `icons/` | 離線快取與安裝到主畫面 |
 | `privacy.html` / `terms.html` | 隱私權政策、使用條款 |
 | `tools/validate.py` | 資料檢查工具 |
@@ -40,12 +40,16 @@
 
 修改只存在你的瀏覽器裡，匯出並上傳前其他人看不到。
 
-## 新增一個鄉鎮
+## 新增一個行政區的店家
 
-1. 建立 `towns/<新id>/stores.json`（可複製清水的格式，改 `id`、`name`、`center`、`stores`，店家 id 用新的前綴，例如沙鹿用 `sl001`）
-2. 在 `towns/index.json` 加一行 `{"id":"<新id>","name":"沙鹿","county":"台中市"}`
+1. 建立 `towns/<新id>/stores.json`（可複製清水的格式，改 `id`、`name`、`center`、`stores`，店家 id 用新的前綴，例如大雅用 `dy001`。店家 id 全台中不能重複）
+2. 在 `towns/index.json` 把那一區的 `count` 改成實際家數（還沒有的區先建一筆 `count: 0`）
 3. 用編輯模式標位置，跑檢查工具，上傳
 
 ## 發佈新版本
 
 改完檔案後，把 `sw.js` 第二行的版本號加一（例如 `foodmap-v5` → `foodmap-v6`），使用者才會拿到新版。
+
+## 全台中模式
+
+選單第一項「全台中」會同時載入所有 `count` 大於 0 的區。打卡紀錄用店家 id 對應，所以 id 一定要全台中唯一，`validate.py` 會檢查。編輯模式只能一次編一個區。

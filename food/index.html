@@ -3,13 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>清水美食打卡地圖</title>
-<meta name="claude:search" content="鄉鎮美食打卡App。用街道地圖和清單找小吃、咖啡與素食店，按打卡記下日期、評分、心得與照片，收集成就徽章、看制霸進度，還有今天吃什麼隨機推薦、主題美食路線。黃黑街頭風格，可切換鄉鎮、可安裝到手機主畫面，像美食集點護照。">
-<meta name="description" content="台中清水在地美食地圖：100 家米糕、肉圓、小吃、咖啡與素食店，打卡記錄、收集徽章、隨機決定今天吃什麼，一鍵導航美食路線。免費、免註冊，可加到手機主畫面。">
-<meta property="og:title" content="清水美食打卡地圖">
-<meta property="og:description" content="清水 100 家在地美食，打卡、收集徽章、隨機決定今天吃什麼。">
+<title>台中美食打卡地圖｜29 區在地小吃、必比登、老店地圖</title>
+<meta name="claude:search" content="台中美食打卡App。全台中各區在地小吃、米其林必比登與老店，用地圖和清單找店，打卡記下日期、評分、心得與照片，收集徽章、看制霸進度，今天吃什麼隨機推薦、主題美食路線。黃黑街頭風格，可切換行政區、可安裝到手機主畫面。">
+<meta name="description" content="台中美食地圖：中區、西屯、清水、豐原、大甲、沙鹿等各區 300 家在地小吃、米其林必比登與老店。打卡記錄、收集徽章、隨機決定今天吃什麼，一鍵導航美食路線。免費、免註冊，可加到手機主畫面。">
+<meta property="og:title" content="台中美食打卡地圖">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://wangwinston945-web.github.io/food/">
+<meta property="og:url" content="https://wangwinston945-web.github.io/food/">
+<meta property="og:description" content="全台中在地美食一張地圖：小吃、必比登、老店，打卡集徽章、隨機決定今天吃什麼。">
 <meta property="og:type" content="website">
-<meta property="og:image" content="icons/icon-512.png">
+<meta property="og:image" content="https://wangwinston945-web.github.io/food/icons/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
 <meta name="theme-color" content="#1b1a18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -17,6 +22,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="美食打卡">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"台中美食打卡地圖","url":"https://wangwinston945-web.github.io/food/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"zh-TW","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
@@ -25,8 +34,8 @@
 <body>
 <header>
   <div class="top">
-    <h1 id="title">清水美食打卡</h1>
-    <select id="town" class="town" aria-label="選擇鄉鎮"></select>
+    <h1 id="title">台中美食打卡</h1>
+    <select id="town" class="town" aria-label="選擇行政區"></select>
   </div>
   <div class="prog">
     <b id="pnum">0 / 0</b>

@@ -1,7 +1,7 @@
 {
-  "name": "清水美食打卡地圖",
+  "name": "台中美食打卡地圖",
   "short_name": "美食打卡",
-  "description": "清水在地美食地圖：打卡、收集徽章、決定今天吃什麼",
+  "description": "台中各區在地美食地圖：打卡、收集徽章、決定今天吃什麼",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
