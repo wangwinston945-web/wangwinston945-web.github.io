@@ -117,3 +117,32 @@ textarea,input[type=date],input[type=text]{width:100%;font-size:16px;padding:10p
 .theme p{margin:0}.theme .bar{height:8px;background:var(--line)}.theme .tl{font-size:14px;line-height:1.7}
 .suggest{margin-top:16px;text-align:center}.suggest .btn{max-width:360px;margin:auto}
 .about{margin:20px 0 8px;text-align:center}.about a{color:inherit}
+/* v1.2 美化 */
+header{background:radial-gradient(circle at 90% -20%,rgba(246,193,27,.22),transparent 55%),var(--blk)}
+h1{letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+h1::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.25em;vertical-align:-.08em;background:url(icons/icon-192.png) center/contain no-repeat}
+.store{position:relative;transition:transform .15s,box-shadow .15s;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.store:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.store.is-done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.sico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:light-dark(#fbf3d6,#2d2a24)}
+.store.is-done .sico{background:light-dark(#dff3e7,#1f3328)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 1px}
+.tags .tag{margin:0;vertical-align:0}
+.tag.bib{background:#c8102e;color:#fff}
+.tag.ig{background:linear-gradient(90deg,#f58529,#dd2a7b,#8134af);color:#fff}
+.chip{transition:background .15s,transform .1s}.chip:active{transform:scale(.96)}
+.pn{width:34px;height:34px;font:16px/28px sans-serif;background:#fff;border:3px solid var(--blk)}
+.pn.d{background:var(--ok);color:#fff;font-weight:900}.pn.w{background:var(--org)}
+.pn.ap{border-style:dashed}
+.ytcard{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:12px 14px;border-radius:16px;background:var(--blk);color:#fff;text-decoration:none;border:2px solid #2f2c28}
+.ytcard:hover{border-color:#ff0033}
+.ytlogo svg{width:42px;height:30px;display:block}
+.yttxt{flex:1;display:grid;line-height:1.35}.yttxt b{color:var(--yel);font-size:16px}.yttxt span{font-size:13px;color:#cfc9bd}
+.ytgo{flex:none;background:#ff0033;color:#fff;font-weight:900;border-radius:999px;padding:8px 14px;font-size:14px}
+.ytbig{display:flex;gap:16px;align-items:center;margin-top:14px}
+.ytbig img{flex:none;width:140px;height:140px;border-radius:14px}
+.btn.yt{background:#ff0033;border-color:#ff0033;color:#fff}
+@media (max-width:640px){.ytbig img,.qrhint{display:none}.ytgo{display:none}}
+h1{font-size:clamp(22px,5.6vw,40px);white-space:nowrap}
+.badge .bi{display:block;font-size:26px;line-height:1.2;filter:grayscale(1);opacity:.5}
+.badge.on .bi{filter:none;opacity:1}

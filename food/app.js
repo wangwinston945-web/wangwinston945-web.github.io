@@ -3,7 +3,7 @@
    紀錄：存在瀏覽器 localStorage（在 Claude 預覽裡另外同步到帳號）
    編輯模式：網址加 ?edit=1，可標位置、新增店家、匯出 stores.json */
 {
-const VERSION='1.1.1';
+const VERSION='1.2.0';
 const CFG=window.FOODMAP_CONFIG||{};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -81,12 +81,15 @@ function renderProg(){
 
 /* ---------- 清單 ---------- */
 const FILTERS=['全部','未打卡','已打卡','想去'];
-const chipHtml=(arr,on,key)=>arr.map(c=>`<button class="chip" aria-pressed="${c===on}" data-${key}="${esc(c)}">${esc(c)}</button>`).join('');
+const ICO={'米糕':'🍚','肉圓':'🥟','小吃':'🍢','麵食':'🍜','飯類':'🍛','包子饅頭':'🥯','炸物點心':'🍗','早餐早午餐':'🍳','甜點冰品':'🍧','飲料':'🧋','咖啡':'☕','素食':'🥬','火鍋鍋物':'🍲','燒肉':'🥩','日式':'🍣','異國料理':'🌮','餐廳':'🍽️','伴手禮':'🎁','夜市市場':'🏮','特色小店':'🏪'};
+const ico=t=>ICO[t]||'🍴';
+const chipHtml=(arr,on,key,ic)=>arr.map(c=>`<button class="chip" aria-pressed="${c===on}" data-${key}="${esc(c)}">${ic&&c!=='全部'?ico(c)+' ':''}${esc(c)}</button>`).join('');
+const tagHtml=t=>t?t.split('｜').map(x=>`<span class="tag${x.includes('必比登')?' bib':x.includes('IG')?' ig':''}">${esc(x)}</span>`).join(''):'';
 function renderChips(){
-  $('types').innerHTML=chipHtml(town.types,type,'t');
+  $('types').innerHTML=chipHtml(town.types,type,'t',1);
   $('filters').innerHTML=chipHtml(FILTERS,filt,'f');
-  $('pickTypes').innerHTML=chipHtml(town.types,pickType,'p');
-  $('mapcats').innerHTML=chipHtml(town.types,mapType,'m');
+  $('pickTypes').innerHTML=chipHtml(town.types,pickType,'p',1);
+  $('mapcats').innerHTML=chipHtml(town.types,mapType,'m',1);
 }
 $('types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){type=b.dataset.t;renderChips();renderList()}});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;renderChips();renderList()}});
@@ -112,7 +115,7 @@ function renderList(){
   if(sortBy==='near'&&here)rows.sort((a,b)=>(hasXY(a)?dist(here,a):1e9)-(hasXY(b)?dist(here,b):1e9));
   $('list').innerHTML=rows.length?rows.map(s=>{const n=ckOf(s.id).length,r=myRate(s.id);
     const meta=[ALL(town)?s.dname:'',s.type,n?'打卡 '+n+' 次':'',r?'我的 ★'+r.toFixed(1):'',isWant(s.id)?'想去':'',here&&hasXY(s)?fmtD(dist(here,s)):'',EDIT&&!hasXY(s)?'未標位置':''].filter(Boolean).join(' · ');
-    return `<div class="store"><div class="info" data-id="${s.id}" role="button" tabindex="0"><div class="nm">${esc(s.name)}${s.tag?`<span class="tag">${esc(s.tag)}</span>`:''}</div><div class="meta">${esc(meta)}</div></div><button class="ck${n?' done':''}" data-ck="${s.id}">${n?'✓ 再打卡':'打卡'}</button></div>`}).join(''):'<div class="empty">沒有符合的店家</div>';
+    return `<div class="store${n?' is-done':''}"><span class="sico" aria-hidden="true">${ico(s.type)}</span><div class="info" data-id="${s.id}" role="button" tabindex="0"><div class="nm">${esc(s.name)}</div>${s.tag?`<div class="tags">${tagHtml(s.tag)}</div>`:''}<div class="meta">${esc(meta)}</div></div><button class="ck${n?' done':''}" data-ck="${s.id}">${n?'✓ 再打卡':'打卡'}</button></div>`}).join(''):'<div class="empty">沒有符合的店家</div>';
 }
 $('list').addEventListener('click',e=>{const i=e.target.closest('[data-id]'),c=e.target.closest('[data-ck]');if(c)openCheck(c.dataset.ck);else if(i)openStore(i.dataset.id)});
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'){const i=e.target.closest('[data-id]');if(i)openStore(i.dataset.id)}});
@@ -140,9 +143,9 @@ function renderMap(){
   const group=(L.markerClusterGroup&&!EDIT)?L.markerClusterGroup({maxClusterRadius:36,showCoverageOnHover:false}):L.layerGroup();
   pts.filter(s=>mapType==='全部'||s.type===mapType).forEach(s=>{
     const done=ckOf(s.id).length,w=isWant(s.id);
-    const icon=L.divIcon({className:'pinic',html:`<span class="pn${done?' d':w?' w':''}">${done?'✓':''}</span>`,iconSize:[26,26],iconAnchor:[13,13]});
+    const icon=L.divIcon({className:'pinic',html:`<span class="pn${done?' d':w?' w':''}${s.approx?' ap':''}">${done?'✓':ico(s.type)}</span>`,iconSize:[34,34],iconAnchor:[17,17]});
     const m=L.marker([s.lat,s.lng],{icon,title:s.name,draggable:EDIT,keyboard:true})
-      .bindPopup(`<b>${esc(s.name)}</b><br><span style="color:#6b665d">${esc(s.type)}${done?' · 已打卡 '+done+' 次':''}</span><button class="popbtn" data-pop="${s.id}">${done?'看紀錄 / 再打卡':'打卡'}</button>`);
+      .bindPopup(`<b>${esc(s.name)}</b><br><span style="color:#6b665d">${esc(s.type)}${done?' · 已打卡 '+done+' 次':''}${s.approx?'<br>📍 約略位置，以現場為準':''}</span><button class="popbtn" data-pop="${s.id}">${done?'看紀錄 / 再打卡':'打卡'}</button>`);
     m._sid=s.id;
     if(EDIT)m.on('dragend',e=>{const p=e.target.getLatLng();setXY(s.id,p.lat,p.lng)});
     group.addLayer(m);
@@ -158,7 +161,7 @@ function openStore(id){
   cur=town.stores.find(s=>s.id===id);if(!cur)return;
   if(map)map.closePopup();
   $('sName').textContent=cur.name;
-  $('sMeta').textContent=[town.name,cur.type,cur.cat,cur.tag].filter(Boolean).join(' · ');
+  $('sMeta').textContent=[cur.dname||town.name,cur.type,cur.tag,cur.addr,cur.approx?'約略位置':''].filter(Boolean).join(' · ');
   const h=ckOf(id);$('sHist').textContent=h.length?`已打卡 ${h.length} 次，最近一次 ${h[0].date}`+(h[0].order?`，點了 ${h[0].order}`:'')+(h[0].note?`：「${h[0].note}」`:''):'還沒來過這家';
   $('sCheck').textContent=h.length?'再打卡一次':'打卡';
   $('sWant').textContent=isWant(id)?'取消想去':'加入想去';
@@ -285,7 +288,8 @@ function renderMe(){
   const rated=ck.filter(c=>c.rating);const avg=rated.length?(rated.reduce((a,c)=>a+c.rating,0)/rated.length).toFixed(1):'–';
   $('stats').innerHTML=[[sh.size+' 家','已吃過的店'],[Math.round(n?sh.size/n*100:0)+'%',(ALL(town)?'全台中':town.name)+'制霸進度'],[ck.length+' 次','打卡總次數'],[avg,'平均評分']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   const got=earned();
-  $('badges').innerHTML=BADGES.map(b=>`<div class="badge${got.includes(b[0])?' on':''}"><b>${b[0]}</b><small>${b[1]}</small></div>`).join('');
+  const BI={'初次打卡':'🎉','小吃新手':'🥢','在地吃貨':'😋','美食達人':'🏆','米糕達人':'🍚','肉圓控':'🥟','素食探險家':'🥬','咖啡巡禮':'☕','甜點胃':'🍰','回頭客':'🔁','美食評論家':'✍️','跨區美食家':'🗺️','必比登收集者':'⭐','全區制霸':'👑'};
+  $('badges').innerHTML=BADGES.map(b=>`<div class="badge${got.includes(b[0])?' on':''}"><span class="bi">${BI[b[0]]||'🏅'}</span><b>${b[0]}</b><small>${b[1]}</small></div>`).join('');
   $('catbar').innerHTML=town.types.slice(1).map(c=>{const all=town.stores.filter(s=>s.type===c),d=all.filter(s=>sh.has(s.id)).length;return `<div><span>${esc(c)}</span><span class="bar"><i style="width:${d/all.length*100}%"></i></span><span>${d}/${all.length}</span></div>`}).join('');
   $('log').innerHTML=ck.length?ck.map(c=>{const p=c.photo,sp=p?'':' style="grid-column:span 2"';return `<div class="entry">${p?`<img src="${esc(photoUrl(p))}" alt="" loading="lazy">`:''}<div class="b"${sp}><div class="t">${esc(c.name)}</div><div class="small">${esc(c.date)} ${c.rating?`<span class="stars">${'★'.repeat(c.rating)}</span>`:''}</div>${c.order?`<div class="small">點了：${esc(c.order)}</div>`:''}${c.note?`<div>${esc(c.note)}</div>`:''}</div><div class="acts"${sp}><button data-sh="${esc(c.id)}">分享</button><button data-ed="${esc(c.id)}">編輯</button><button data-del="${esc(c.id)}">刪除</button></div></div>`}).join(''):'<div class="empty">還沒有打卡紀錄。到「店家」選一間，吃完按打卡！</div>';
 }

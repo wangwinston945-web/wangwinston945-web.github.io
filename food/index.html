@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>台中美食打卡地圖｜29 區在地小吃、必比登、老店地圖</title>
 <meta name="claude:search" content="台中美食打卡App。全台中各區在地小吃、米其林必比登與老店，用地圖和清單找店，打卡記下日期、評分、心得與照片，收集徽章、看制霸進度，今天吃什麼隨機推薦、主題美食路線。黃黑街頭風格，可切換行政區、可安裝到手機主畫面。">
-<meta name="description" content="台中美食地圖：中區、西屯、清水、豐原、大甲、沙鹿等各區 300 家在地小吃、米其林必比登與老店。打卡記錄、收集徽章、隨機決定今天吃什麼，一鍵導航美食路線。免費、免註冊，可加到手機主畫面。">
+<meta name="description" content="台中美食地圖：中區、西屯、清水、豐原、大甲、沙鹿等各區 370 家在地小吃、IG 熱門咖啡甜點、米其林必比登與老店。打卡記錄、收集徽章、隨機決定今天吃什麼，一鍵導航美食路線。免費、免註冊，可加到手機主畫面。">
 <meta property="og:title" content="台中美食打卡地圖">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://wangwinston945-web.github.io/food/">
@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
-<link rel="stylesheet" href="style.css?v=111">
+<link rel="stylesheet" href="style.css?v=120">
 </head>
 <body>
 <header>
@@ -65,6 +65,11 @@
       </select>
     </div>
     <div class="list" id="list"></div>
+    <a class="ytcard" href="https://www.youtube.com/channel/UCgLgWZQvjoVIzhHn9-rjmzg?sub_confirmation=1" target="_blank" rel="noopener">
+      <span class="ytlogo" aria-hidden="true"><svg viewBox="0 0 28 20"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg></span>
+      <span class="yttxt"><b>Gemi學｜15 分鐘就學懂</b><span>知識旅行雜貨店：地理、歷史、科學和旅遊，用故事講給你聽</span></span>
+      <span class="ytgo">訂閱頻道</span>
+    </a>
     <div class="card suggest">
       <b>少了哪家店？資訊有錯？</b>
       <p class="small" style="margin:4px 0 8px">告訴我們，確認後會加進地圖。</p>
@@ -115,6 +120,11 @@
       <p class="small" style="margin:0 0 8px" id="bkNote">打卡紀錄只存在這台裝置，不會上傳。換手機前先複製備份碼，到新手機貼上還原。</p>
       <div class="row"><button class="btn" id="bkCopy">複製備份碼</button><button class="btn" id="bkFile">下載備份檔</button><button class="btn" id="bkShow">還原</button></div>
       <div id="bkBox" hidden style="margin-top:10px"><textarea id="bkText" rows="4" placeholder="把備份碼貼在這裡"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="bkDo">還原（合併，不會刪掉現有紀錄）</button></div></div>
+    </div>
+    <div class="card ytbig">
+      <img src="icons/yt-qr.jpg?v=1" width="140" height="140" alt="Gemi學 YouTube 頻道 QR Code" loading="lazy">
+      <div><h2>吃飽了，來學點東西</h2><p class="small" style="margin:0 0 10px">這個美食地圖由 YouTube 頻道「Gemi學」製作。用 15 分鐘的故事，把地理、歷史、科學和旅遊講得好懂又好玩。</p>
+      <a class="btn yt" href="https://www.youtube.com/channel/UCgLgWZQvjoVIzhHn9-rjmzg?sub_confirmation=1" target="_blank" rel="noopener">▶ 到 YouTube 看 Gemi學</a><p class="small qrhint">用電腦看的話，可以拿手機掃左邊的 QR Code。</p></div>
     </div>
     <footer class="about small">
       <p id="aboutSrc"></p>
@@ -182,10 +192,10 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=111"></script>
+<script src="config.js?v=120"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="app.js?v=111"></script>
+<script src="app.js?v=120"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#cNote,#cDate,#cOrder,#q').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
