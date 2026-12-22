@@ -105,8 +105,9 @@ textarea,input[type=date],input[type=text]{width:100%;font-size:16px;padding:10p
 .pinic{background:none;border:0}
 .pn{display:block;width:26px;height:26px;border-radius:50%;background:var(--yel);border:3px solid var(--blk);box-shadow:0 2px 4px rgba(0,0,0,.3);color:#fff;font:900 14px/20px sans-serif;text-align:center}
 .pn.d{background:var(--ok)}.pn.w{background:var(--org)}
-.marker-cluster{background:rgba(27,26,24,.25)!important}
-.marker-cluster div{background:var(--blk)!important;color:var(--yel)!important;font:900 14px/30px "Noto Sans TC",sans-serif!important}
+.marker-cluster{background:rgba(246,193,27,.45);border-radius:50%;background-clip:padding-box}
+.marker-cluster div{width:30px;height:30px;margin:5px;border-radius:50%;background:var(--blk);color:var(--yel);text-align:center;font:900 14px/30px "Noto Sans TC",sans-serif}
+.marker-cluster span{line-height:30px}
 .locbtn{width:40px;height:40px;border-radius:8px;border:2px solid rgba(0,0,0,.25);background:#fff;font-size:22px;line-height:1;color:#1b1a18;cursor:pointer}
 .unplaced{margin-top:12px}.unplaced summary{cursor:pointer;font-weight:700;min-height:32px}
 .linkbtn{background:none;border:0;padding:2px 0;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;min-height:32px}
