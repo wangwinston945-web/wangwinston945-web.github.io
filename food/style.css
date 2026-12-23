@@ -146,3 +146,9 @@ h1::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.
 h1{font-size:clamp(22px,5.6vw,40px);white-space:nowrap}
 .badge .bi{display:block;font-size:26px;line-height:1.2;filter:grayscale(1);opacity:.5}
 .badge.on .bi{filter:none;opacity:1}
+.gbtn{display:flex;gap:12px;align-items:center;justify-content:flex-start;text-align:left;margin:0 0 10px;padding:10px 14px;background:light-dark(#fff8dc,#2b2716);border-color:var(--yel)}
+.gbtn .gstar{flex:none;width:40px;height:40px;border-radius:50%;background:var(--yel);color:var(--blk);display:grid;place-items:center;font-size:22px}
+.gbtn b{display:block;font-size:16px}.gbtn small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.poplink{display:block;text-align:center;margin-top:6px;font-weight:700;color:#1a5fd0}
+.upi{display:inline-flex;gap:6px;align-items:baseline;margin:0 12px 6px 0}
+.gmini{font-size:12px;color:var(--mute)}

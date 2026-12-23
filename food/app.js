@@ -3,7 +3,7 @@
    紀錄：存在瀏覽器 localStorage（在 Claude 預覽裡另外同步到帳號）
    編輯模式：網址加 ?edit=1，可標位置、新增店家、匯出 stores.json */
 {
-const VERSION='1.2.0';
+const VERSION='1.2.1';
 const CFG=window.FOODMAP_CONFIG||{};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -32,6 +32,7 @@ const hasXY=s=>s.lat!=null&&s.lng!=null;
 const place=s=>'台中市'+(s.dname||town.name)+' '+s.name;
 const gq=s=>hasXY(s)?s.lat+','+s.lng:place(s);
 const navUrl=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place(s));
+const dirUrl=s=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s.addr?s.name+' '+s.addr:place(s));
 const routeUrl=list=>{const d=list.at(-1),mid=list.slice(0,-1),g=list.filter(hasXY),far=g.some(a=>g.some(b=>dist(a,b)>2500));return 'https://www.google.com/maps/dir/?api=1&travelmode='+(far?'driving':'walking')+'&destination='+encodeURIComponent(gq(d))+(mid.length?'&waypoints='+encodeURIComponent(mid.map(gq).join('|')):'')};
 const issueUrl=(title,body)=>CFG.feedbackRepo?`https://github.com/${CFG.feedbackRepo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`:'';
 const shareUrl=s=>location.origin+location.pathname+'#s-'+s.id;
@@ -125,7 +126,7 @@ function renderMap(){
   const slot=$('mapslot'),pts=town.stores.filter(hasXY),miss=town.stores.filter(s=>!hasXY(s));
   $('unplaced').hidden=!miss.length;
   $('unplacedSum').textContent=`還有 ${miss.length} 家店尚未標上位置，點這裡看清單`;
-  $('unplacedList').innerHTML=miss.map(s=>`<button class="linkbtn" data-id="${s.id}">${esc(s.name)}</button>`).join('、');
+  $('unplacedList').innerHTML=miss.map(s=>`<span class="upi"><button class="linkbtn" data-id="${s.id}">${esc(s.name)}</button> <a class="gmini" target="_blank" rel="noopener" href="${esc(navUrl(s))}" aria-label="在 Google 地圖找${esc(s.name)}">Google 地圖</a></span>`).join('');
   if(!window.L){slot.innerHTML='<div class="mapempty">地圖載入失敗，請檢查網路後重新整理。</div>';return}
   if(!map){
     slot.innerHTML='<div id="mapbox"></div>';
@@ -145,7 +146,7 @@ function renderMap(){
     const done=ckOf(s.id).length,w=isWant(s.id);
     const icon=L.divIcon({className:'pinic',html:`<span class="pn${done?' d':w?' w':''}${s.approx?' ap':''}">${done?'✓':ico(s.type)}</span>`,iconSize:[34,34],iconAnchor:[17,17]});
     const m=L.marker([s.lat,s.lng],{icon,title:s.name,draggable:EDIT,keyboard:true})
-      .bindPopup(`<b>${esc(s.name)}</b><br><span style="color:#6b665d">${esc(s.type)}${done?' · 已打卡 '+done+' 次':''}${s.approx?'<br>📍 約略位置，以現場為準':''}</span><button class="popbtn" data-pop="${s.id}">${done?'看紀錄 / 再打卡':'打卡'}</button>`);
+      .bindPopup(`<b>${esc(s.name)}</b><br><span style="color:#6b665d">${esc(s.type)}${done?' · 已打卡 '+done+' 次':''}${s.approx?'<br>📍 約略位置，以現場為準':''}</span><button class="popbtn" data-pop="${s.id}">${done?'看紀錄 / 再打卡':'打卡'}</button><a class="poplink" target="_blank" rel="noopener" href="${esc(navUrl(s))}">★ Google 評分與評論</a>`);
     m._sid=s.id;
     if(EDIT)m.on('dragend',e=>{const p=e.target.getLatLng();setXY(s.id,p.lat,p.lng)});
     group.addLayer(m);
@@ -165,7 +166,7 @@ function openStore(id){
   const h=ckOf(id);$('sHist').textContent=h.length?`已打卡 ${h.length} 次，最近一次 ${h[0].date}`+(h[0].order?`，點了 ${h[0].order}`:'')+(h[0].note?`：「${h[0].note}」`:''):'還沒來過這家';
   $('sCheck').textContent=h.length?'再打卡一次':'打卡';
   $('sWant').textContent=isWant(id)?'取消想去':'加入想去';
-  $('sNav').href=navUrl(cur);
+  $('sG').href=navUrl(cur);$('sNav').href=dirUrl(cur);
   $('sOnMap').hidden=!hasXY(cur);
   const rp=issueUrl(`[${town.name}] 資訊有誤：${cur.name}`,`店家：${cur.name}（${cur.id}）\n哪裡有誤：\n`);$('sReport').href=rp||'#';$('sReport').hidden=!rp;
   $('sEdit').hidden=!EDIT;$('sPlace').textContent=hasXY(cur)?'重新標位置':'在地圖上標位置';
