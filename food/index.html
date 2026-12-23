@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>台中美食打卡地圖｜29 區在地小吃、必比登、老店地圖</title>
 <meta name="claude:search" content="台中美食打卡App。全台中各區在地小吃、米其林必比登與老店，用地圖和清單找店，打卡記下日期、評分、心得與照片，收集徽章、看制霸進度，今天吃什麼隨機推薦、主題美食路線。黃黑街頭風格，可切換行政區、可安裝到手機主畫面。">
-<meta name="description" content="台中美食地圖：中區、西屯、清水、豐原、大甲、沙鹿等各區 370 家在地小吃、IG 熱門咖啡甜點、米其林必比登與老店。打卡記錄、收集徽章、隨機決定今天吃什麼，一鍵導航美食路線。免費、免註冊，可加到手機主畫面。">
+<meta name="description" content="台中美食地圖：中區、西屯、清水、外埔、大安、后里等 29 區 430 多家在地小吃、IG 熱門咖啡甜點、米其林必比登與老店。打卡記錄、收集徽章、隨機決定今天吃什麼，一鍵導航美食路線。免費、免註冊，可加到手機主畫面。">
 <meta property="og:title" content="台中美食打卡地圖">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://wangwinston945-web.github.io/food/">
@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
-<link rel="stylesheet" href="style.css?v=122">
+<link rel="stylesheet" href="style.css?v=130">
 </head>
 <body>
 <header>
@@ -193,10 +193,10 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=122"></script>
+<script src="config.js?v=130"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
-<script src="app.js?v=122"></script>
+<script src="app.js?v=130"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#cNote,#cDate,#cOrder,#q').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

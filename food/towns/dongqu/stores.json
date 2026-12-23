@@ -52,6 +52,62 @@
    "lat": 24.133807,
    "lng": 120.689465,
    "src": "geocode:osm"
+  },
+  {
+   "id": "dq003",
+   "name": "旱溪夜市",
+   "type": "夜市市場",
+   "tag": "台中最大夜市",
+   "lat": 24.133703,
+   "lng": 120.700936,
+   "src": "nominatim"
+  },
+  {
+   "id": "dq004",
+   "name": "一也黃金豆乳雞",
+   "type": "炸物點心",
+   "tag": "旱溪夜市",
+   "lat": 24.1337026,
+   "lng": 120.7009364,
+   "src": "nominatim",
+   "approx": true
+  },
+  {
+   "id": "dq005",
+   "name": "方臉師傅蒜香豆干",
+   "type": "小吃",
+   "tag": "旱溪夜市",
+   "lat": 24.1337026,
+   "lng": 120.7009364,
+   "src": "nominatim",
+   "approx": true
+  },
+  {
+   "id": "dq006",
+   "name": "金幣燒蕉",
+   "type": "甜點冰品",
+   "tag": "旱溪夜市｜雞蛋糕",
+   "lat": 24.1337026,
+   "lng": 120.7009364,
+   "src": "nominatim",
+   "approx": true
+  },
+  {
+   "id": "dq007",
+   "name": "容饃饃肉夾饃",
+   "type": "小吃",
+   "tag": "旱溪夜市",
+   "lat": 24.1337026,
+   "lng": 120.7009364,
+   "src": "nominatim",
+   "approx": true
+  },
+  {
+   "id": "dq008",
+   "name": "深夜裡的熟成肉肉舖 EOTTAE",
+   "type": "燒肉",
+   "tag": "韓式烤肉",
+   "addr": "台中市東區振興路89巷5號"
   }
  ]
 }
