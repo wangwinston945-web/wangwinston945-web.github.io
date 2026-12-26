@@ -3,7 +3,7 @@
    紀錄：存在瀏覽器 localStorage（在 Claude 預覽裡另外同步到帳號）
    編輯模式：網址加 ?edit=1，可標位置、新增店家、匯出 stores.json */
 {
-const VERSION='1.3.0';
+const VERSION='1.3.1';
 const CFG=window.FOODMAP_CONFIG||{};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -85,7 +85,7 @@ const FILTERS=['全部','未打卡','已打卡','想去'];
 const ICO={'米糕':'🍚','肉圓':'🥟','小吃':'🍢','麵食':'🍜','飯類':'🍛','包子饅頭':'🥯','炸物點心':'🍗','早餐早午餐':'🍳','甜點冰品':'🍧','飲料':'🧋','咖啡':'☕','素食':'🥬','火鍋鍋物':'🍲','燒肉':'🥩','日式':'🍣','異國料理':'🌮','餐廳':'🍽️','伴手禮':'🎁','夜市市場':'🏮','特色小店':'🏪'};
 const ico=t=>ICO[t]||'🍴';
 const chipHtml=(arr,on,key,ic)=>arr.map(c=>`<button class="chip" aria-pressed="${c===on}" data-${key}="${esc(c)}">${ic&&c!=='全部'?ico(c)+' ':''}${esc(c)}</button>`).join('');
-const tagHtml=t=>t?t.split('｜').map(x=>`<span class="tag${x.includes('必比登')?' bib':x.includes('IG')?' ig':''}">${esc(x)}</span>`).join(''):'';
+const tagHtml=t=>t?t.split('｜').map(x=>`<span class="tag${x.includes('必比登')?' bib':x.includes('IG')?' ig':x.includes('購物節')?' fest':''}">${esc(x)}</span>`).join(''):'';
 function renderChips(){
   $('types').innerHTML=chipHtml(town.types,type,'t',1);
   $('filters').innerHTML=chipHtml(FILTERS,filt,'f');

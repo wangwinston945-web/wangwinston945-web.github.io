@@ -129,6 +129,7 @@ h1::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 1px}
 .tags .tag{margin:0;vertical-align:0}
 .tag.bib{background:#c8102e;color:#fff}
+.tag.fest{background:#0b7a75;color:#fff}
 .tag.ig{background:linear-gradient(90deg,#f58529,#dd2a7b,#8134af);color:#fff}
 .chip{transition:background .15s,transform .1s}.chip:active{transform:scale(.96)}
 .pn{width:34px;height:34px;font:16px/28px sans-serif;background:#fff;border:3px solid var(--blk)}
